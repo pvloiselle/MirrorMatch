@@ -39,3 +39,10 @@ node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Debug artifacts
+debug_*.py
+find_*.py
+page20_*
+structure.txt
+structure_small.txt
