@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Text Coordinate Visualization</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f3f4f6;
+        }
+        
+        .info-panel {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .info-panel h2 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            background: #f9fafb;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-top: 4px;
+        }
+        
+        .canvas-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 20px;
+            overflow: auto;
+        }
+        
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        svg {
+            border: 1px solid #e5e7eb;
+            background: white;
+        }
+        
+        .element {
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .element:hover {
+            opacity: 0.7;
+        }
+        
+        .element rect {
+            fill-opacity: 0.2;
+            stroke-width: 1;
+            stroke-opacity: 0.8;
+        }
+        
+        .element text {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            pointer-events: none;
+        }
+        
+        .coordinate-label {
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            fill: #6b7280;
+            pointer-events: none;
+        }
+        
+        .grid-line {
+            stroke: #e5e7eb;
+            stroke-width: 1;
+            stroke-dasharray: 2,2;
+        }
+        
+        .grid-label {
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            fill: #9ca3af;
+        }
+        
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            white-space: pre-line;
+            max-width: 400px;
+        }
+        
+        .legend {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .legend-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1f2937;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            margin-right: 10px;
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="info-panel">
+        <h2>PDF Text Coordinate Visualization</h2>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Elements</div>
+                <div class="stat-value">187</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Page Width</div>
+                <div class="stat-value">820.4pt</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Page Height</div>
+                <div class="stat-value">649.2pt</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Page</div>
+                <div class="stat-value">20</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="canvas-container">
+        <div class="canvas-wrapper">
+            <svg width="820.398769" height="649.17183" id="visualization">
+<line class="grid-line" x1="0" y1="0" x2="0" y2="649.17183"/>
+<text class="grid-label" x="2" y="12">0</text>
+<line class="grid-line" x1="50" y1="0" x2="50" y2="649.17183"/>
+<text class="grid-label" x="52" y="12">50</text>
+<line class="grid-line" x1="100" y1="0" x2="100" y2="649.17183"/>
+<text class="grid-label" x="102" y="12">100</text>
+<line class="grid-line" x1="150" y1="0" x2="150" y2="649.17183"/>
+<text class="grid-label" x="152" y="12">150</text>
+<line class="grid-line" x1="200" y1="0" x2="200" y2="649.17183"/>
+<text class="grid-label" x="202" y="12">200</text>
+<line class="grid-line" x1="250" y1="0" x2="250" y2="649.17183"/>
+<text class="grid-label" x="252" y="12">250</text>
+<line class="grid-line" x1="300" y1="0" x2="300" y2="649.17183"/>
+<text class="grid-label" x="302" y="12">300</text>
+<line class="grid-line" x1="350" y1="0" x2="350" y2="649.17183"/>
+<text class="grid-label" x="352" y="12">350</text>
+<line class="grid-line" x1="400" y1="0" x2="400" y2="649.17183"/>
+<text class="grid-label" x="402" y="12">400</text>
+<line class="grid-line" x1="450" y1="0" x2="450" y2="649.17183"/>
+<text class="grid-label" x="452" y="12">450</text>
+<line class="grid-line" x1="500" y1="0" x2="500" y2="649.17183"/>
+<text class="grid-label" x="502" y="12">500</text>
+<line class="grid-line" x1="550" y1="0" x2="550" y2="649.17183"/>
+<text class="grid-label" x="552" y="12">550</text>
+<line class="grid-line" x1="600" y1="0" x2="600" y2="649.17183"/>
+<text class="grid-label" x="602" y="12">600</text>
+<line class="grid-line" x1="650" y1="0" x2="650" y2="649.17183"/>
+<text class="grid-label" x="652" y="12">650</text>
+<line class="grid-line" x1="700" y1="0" x2="700" y2="649.17183"/>
+<text class="grid-label" x="702" y="12">700</text>
+<line class="grid-line" x1="750" y1="0" x2="750" y2="649.17183"/>
+<text class="grid-label" x="752" y="12">750</text>
+<line class="grid-line" x1="800" y1="0" x2="800" y2="649.17183"/>
+<text class="grid-label" x="802" y="12">800</text>
+<line class="grid-line" x1="0" y1="0" x2="820.398769" y2="0"/>
+<text class="grid-label" x="2" y="10">0</text>
+<line class="grid-line" x1="0" y1="50" x2="820.398769" y2="50"/>
+<text class="grid-label" x="2" y="60">50</text>
+<line class="grid-line" x1="0" y1="100" x2="820.398769" y2="100"/>
+<text class="grid-label" x="2" y="110">100</text>
+<line class="grid-line" x1="0" y1="150" x2="820.398769" y2="150"/>
+<text class="grid-label" x="2" y="160">150</text>
+<line class="grid-line" x1="0" y1="200" x2="820.398769" y2="200"/>
+<text class="grid-label" x="2" y="210">200</text>
+<line class="grid-line" x1="0" y1="250" x2="820.398769" y2="250"/>
+<text class="grid-label" x="2" y="260">250</text>
+<line class="grid-line" x1="0" y1="300" x2="820.398769" y2="300"/>
+<text class="grid-label" x="2" y="310">300</text>
+<line class="grid-line" x1="0" y1="350" x2="820.398769" y2="350"/>
+<text class="grid-label" x="2" y="360">350</text>
+<line class="grid-line" x1="0" y1="400" x2="820.398769" y2="400"/>
+<text class="grid-label" x="2" y="410">400</text>
+<line class="grid-line" x1="0" y1="450" x2="820.398769" y2="450"/>
+<text class="grid-label" x="2" y="460">450</text>
+<line class="grid-line" x1="0" y1="500" x2="820.398769" y2="500"/>
+<text class="grid-label" x="2" y="510">500</text>
+<line class="grid-line" x1="0" y1="550" x2="820.398769" y2="550"/>
+<text class="grid-label" x="2" y="560">550</text>
+<line class="grid-line" x1="0" y1="600" x2="820.398769" y2="600"/>
+<text class="grid-label" x="2" y="610">600</text>
+
+            <g class="element" data-id="6a44dd59-777f-4cb8-9f99-95974cf4432a" data-tooltip="Content: PVL, Inc.
+X: 22.6  Y: 20.1
+Width: 62.8  Height: 14.1
+Page: 20
+Type: text_block">
+                <rect x="22.6" y="20.059011000000055" width="62.79" height="14.055999999999926" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="24.6" y="32.11501099999998" fill="#ef4444">PVL, Inc.</text>
+<text class="coordinate-label" x="22.6" y="18.059011000000055">(23,20)</text>
+</g>
+
+            <g class="element" data-id="1f6d2d05-250a-482e-b95a-3ff3274bfb97" data-tooltip="Content: 401 (K) Plans
+X: 22.6  Y: 40.8
+Width: 62.8  Height: 11.6
+Page: 20
+Type: text_block">
+                <rect x="22.6" y="40.82901100000004" width="62.80100000000001" height="11.649999999999977" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="24.6" y="50.479011000000014" fill="#ef4444">401 (K) Plans</text>
+<text class="coordinate-label" x="22.6" y="38.82901100000004">(23,41)</text>
+</g>
+
+            <g class="element" data-id="b7f8ad97-40dd-4391-b20b-23a678ae0b94" data-tooltip="Content: June 30, 2023
+X: 22.6  Y: 56.4
+Width: 58.5  Height: 9.0
+Page: 20
+Type: text_block">
+                <rect x="22.6" y="56.35201100000006" width="58.49100000000001" height="9.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="24.6" y="63.35201100000006" fill="#ef4444">June 30, 2023</text>
+<text class="coordinate-label" x="22.6" y="54.35201100000006">(23,56)</text>
+</g>
+
+            <g class="element" data-id="7bf034dc-4c3c-416d-8dc6-f05e79283ba5" data-tooltip="Content: Performance
+X: 500.5  Y: 71.1
+Width: 50.1  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="500.51480138146997" y="71.12599079296899" width="50.069999999999936" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="502.51480138146997" y="79.12599079296899" fill="#3b82f6">Performance</text>
+<text class="coordinate-label" x="500.51480138146997" y="69.12599079296899">(501,71)</text>
+</g>
+
+            <g class="element" data-id="2b7d314d-8b0b-4d81-9462-e94777b15ccb" data-tooltip="Content: 10 Year
+X: 305.4  Y: 85.0
+Width: 29.2  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="305.41030938147" y="84.958571792969" width="29.160000000000025" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="307.41030938147" y="92.958571792969" fill="#3b82f6">10 Year</text>
+<text class="coordinate-label" x="305.41030938147" y="82.958571792969">(305,85)</text>
+</g>
+
+            <g class="element" data-id="aa8cf6b2-7880-4857-87e6-90c2ea7897cd" data-tooltip="Content: 5 Year
+X: 390.5  Y: 85.0
+Width: 24.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.50030938147" y="84.958571792969" width="24.600000000000023" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.50030938147" y="92.958571792969" fill="#3b82f6">5 Year</text>
+<text class="coordinate-label" x="390.50030938147" y="82.958571792969">(391,85)</text>
+</g>
+
+            <g class="element" data-id="6792e573-f5cb-470e-82ba-0b78467c1663" data-tooltip="Content: 3 Year
+X: 473.3  Y: 85.0
+Width: 24.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.31030938147" y="84.958571792969" width="24.600000000000023" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.31030938147" y="92.958571792969" fill="#3b82f6">3 Year</text>
+<text class="coordinate-label" x="473.31030938147" y="82.958571792969">(473,85)</text>
+</g>
+
+            <g class="element" data-id="f4977444-da1c-45af-a7f0-35c7ce77cea7" data-tooltip="Content: 1 Year
+X: 556.1  Y: 85.0
+Width: 24.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="556.12030938147" y="84.958571792969" width="24.59999999999991" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="558.12030938147" y="92.958571792969" fill="#3b82f6">1 Year</text>
+<text class="coordinate-label" x="556.12030938147" y="82.958571792969">(556,85)</text>
+</g>
+
+            <g class="element" data-id="d7dad4d0-ac68-4a2b-8d62-5ec2abaa7f08" data-tooltip="Content: CYTD
+X: 640.1  Y: 85.0
+Width: 22.3  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="640.08030938147" y="84.958571792969" width="22.279999999999973" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="642.08030938147" y="92.958571792969" fill="#3b82f6">CYTD</text>
+<text class="coordinate-label" x="640.08030938147" y="82.958571792969">(640,85)</text>
+</g>
+
+            <g class="element" data-id="516d8dde-4491-4f31-8781-17272b62e42d" data-tooltip="Content: 3 Month
+X: 718.3  Y: 85.0
+Width: 31.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="718.32098438147" y="84.958571792969" width="31.389999999999986" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="720.32098438147" y="92.958571792969" fill="#3b82f6">3 Month</text>
+<text class="coordinate-label" x="718.32098438147" y="82.958571792969">(718,85)</text>
+</g>
+
+            <g class="element" data-id="3a5b200c-fad1-46ed-add5-39b36ab60ca3" data-tooltip="Content: Core Options – Active
+X: 20.7  Y: 98.9
+Width: 85.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="20.720000000000002" y="98.93302300000005" width="85.48000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="22.720000000000002" y="106.93302300000005" fill="#ef4444">Core Options – Active</text>
+<text class="coordinate-label" x="20.720000000000002" y="96.93302300000005">(21,99)</text>
+</g>
+
+            <g class="element" data-id="dd31f153-7452-436e-97ac-97faf047c932" data-tooltip="Content: E. Swan Kost Stable Value Common Trust
+X: 20.7  Y: 119.5
+Width: 154.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="20.720000000000002" y="119.49802300000005" width="154.38299999999992" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="22.720000000000002" y="127.49802300000005" fill="#ef4444">E. Swan Kost Stable Value Common Trust</text>
+<text class="coordinate-label" x="20.720000000000002" y="117.49802300000005">(21,119)</text>
+</g>
+
+            <g class="element" data-id="13531853-d934-499b-8eea-d89d279471d4" data-tooltip="Content: 2.0
+X: 304.3  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="304.29099999999994" y="119.49802300000005" width="11.398000000000025" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="306.29099999999994" y="127.49802300000005" fill="#3b82f6">2.0</text>
+<text class="coordinate-label" x="304.29099999999994" y="117.49802300000005">(304,119)</text>
+</g>
+
+            <g class="element" data-id="c0f8b2de-b7e2-477c-b5ce-92cb23c45bc2" data-tooltip="Content: 2.1
+X: 388.1  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="388.126" y="119.49802300000005" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="390.126" y="127.49802300000005" fill="#3b82f6">2.1</text>
+<text class="coordinate-label" x="388.126" y="117.49802300000005">(388,119)</text>
+</g>
+
+            <g class="element" data-id="07773df0-7f16-482b-ac65-af80a88c4902" data-tooltip="Content: 2.0
+X: 470.9  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="470.916" y="119.49802300000005" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="472.916" y="127.49802300000005" fill="#3b82f6">2.0</text>
+<text class="coordinate-label" x="470.916" y="117.49802300000005">(471,119)</text>
+</g>
+
+            <g class="element" data-id="a7a98e06-aa02-447e-a29a-567f41297b67" data-tooltip="Content: 2.2
+X: 553.7  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="553.726" y="119.49802300000005" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="555.726" y="127.49802300000005" fill="#3b82f6">2.2</text>
+<text class="coordinate-label" x="553.726" y="117.49802300000005">(554,119)</text>
+</g>
+
+            <g class="element" data-id="92b48a48-5803-406e-9c2c-3dd3ba744db8" data-tooltip="Content: 1.2
+X: 636.5  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="636.5360000000001" y="119.49802300000005" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="638.5360000000001" y="127.49802300000005" fill="#3b82f6">1.2</text>
+<text class="coordinate-label" x="636.5360000000001" y="117.49802300000005">(637,119)</text>
+</g>
+
+            <g class="element" data-id="dbdc68e1-0a62-493f-95ea-af3f2a2a83f0" data-tooltip="Content: 0.6
+X: 719.3  Y: 119.5
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="719.346" y="119.49802300000005" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="721.346" y="127.49802300000005" fill="#3b82f6">0.6</text>
+<text class="coordinate-label" x="719.346" y="117.49802300000005">(719,119)</text>
+</g>
+
+            <g class="element" data-id="a575a929-ed0b-48f0-8edc-6c4f3a8b5fd6" data-tooltip="Content: FTSE 3 Month Tbill +100bps
+X: 27.6  Y: 132.9
+Width: 104.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.560000000000006" y="132.90302300000002" width="104.10000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.560000000000006" y="140.90302300000002" fill="#ef4444">FTSE 3 Month Tbill +100bps</text>
+<text class="coordinate-label" x="27.560000000000006" y="130.90302300000002">(28,133)</text>
+</g>
+
+            <g class="element" data-id="7ca87c08-fa0f-490d-afd5-fb7e71b6661d" data-tooltip="Content: 2.0
+X: 306.5  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="306.54" y="132.90302300000002" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.54" y="140.90302300000002" fill="#3b82f6">2.0</text>
+<text class="coordinate-label" x="306.54" y="130.90302300000002">(307,133)</text>
+</g>
+
+            <g class="element" data-id="696e580f-2c3b-439f-bf41-6de35d4af582" data-tooltip="Content: 2.6
+X: 390.3  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="390.34999999999997" y="132.90302300000002" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.34999999999997" y="140.90302300000002" fill="#3b82f6">2.6</text>
+<text class="coordinate-label" x="390.34999999999997" y="130.90302300000002">(390,133)</text>
+</g>
+
+            <g class="element" data-id="5f8ac2d0-4a42-4ba7-a5ac-eb8a652a0cdf" data-tooltip="Content: 2.3
+X: 473.1  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="473.0999999999999" y="132.90302300000002" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.0999999999999" y="140.90302300000002" fill="#3b82f6">2.3</text>
+<text class="coordinate-label" x="473.0999999999999" y="130.90302300000002">(473,133)</text>
+</g>
+
+            <g class="element" data-id="37109c0d-1ea0-44b5-83db-887f2a477bf1" data-tooltip="Content: 4.8
+X: 556.0  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="555.9599999999999" y="132.90302300000002" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.9599999999999" y="140.90302300000002" fill="#3b82f6">4.8</text>
+<text class="coordinate-label" x="555.9599999999999" y="130.90302300000002">(556,133)</text>
+</g>
+
+            <g class="element" data-id="ddc90ed3-5fad-41fb-9516-a0e2d1bdbf2f" data-tooltip="Content: 2.9
+X: 638.8  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="638.7699999999998" y="132.90302300000002" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7699999999998" y="140.90302300000002" fill="#3b82f6">2.9</text>
+<text class="coordinate-label" x="638.7699999999998" y="130.90302300000002">(639,133)</text>
+</g>
+
+            <g class="element" data-id="0c58d112-18c4-4049-a3c3-7dd89925c5a1" data-tooltip="Content: 1.5
+X: 721.6  Y: 132.9
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="721.5899999999996" y="132.90302300000002" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5899999999996" y="140.90302300000002" fill="#3b82f6">1.5</text>
+<text class="coordinate-label" x="721.5899999999996" y="130.90302300000002">(722,133)</text>
+</g>
+
+            <g class="element" data-id="6d744587-8ded-4405-8068-dcabdfc6aeba" data-tooltip="Content: Judicious Core Plus Bond
+X: 23.5  Y: 153.6
+Width: 93.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="23.450000000000006" y="153.647923" width="93.87300000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="25.450000000000006" y="161.647923" fill="#ef4444">Judicious Core Plus Bond</text>
+<text class="coordinate-label" x="23.450000000000006" y="151.647923">(23,154)</text>
+</g>
+
+            <g class="element" data-id="069f14be-5bfa-4561-91bf-b116622b7c7b" data-tooltip="Content: 2.8 (10)
+X: 306.6  Y: 153.6
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.556" y="153.647923" width="32.96100000000001" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.556" y="161.647923" fill="#3b82f6">2.8 (10)</text>
+<text class="coordinate-label" x="306.556" y="151.647923">(307,154)</text>
+</g>
+
+            <g class="element" data-id="4e181583-cf50-4a5b-8290-c83888d943c8" data-tooltip="Content: 1.6 (25)
+X: 390.4  Y: 153.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.363" y="153.647923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.363" y="161.647923" fill="#3b82f6">1.6 (25)</text>
+<text class="coordinate-label" x="390.363" y="151.647923">(390,154)</text>
+</g>
+
+            <g class="element" data-id="439bd8bf-6485-4765-b277-d1d6391286cb" data-tooltip="Content: -2.8 (54)
+X: 470.4  Y: 153.6
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="470.44" y="153.647923" width="34.690999999999974" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="472.44" y="161.647923" fill="#3b82f6">-2.8 (54)</text>
+<text class="coordinate-label" x="470.44" y="151.647923">(470,154)</text>
+</g>
+
+            <g class="element" data-id="74212122-fbb0-4e27-82d1-d9586b373d77" data-tooltip="Content: 0.9 (48)
+X: 556.0  Y: 153.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="555.977" y="153.647923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.977" y="161.647923" fill="#3b82f6">0.9 (48)</text>
+<text class="coordinate-label" x="555.977" y="151.647923">(556,154)</text>
+</g>
+
+            <g class="element" data-id="9fcfc0a8-1563-495f-806b-aa25dae5803d" data-tooltip="Content: 3.2 (17)
+X: 638.8  Y: 153.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.784" y="153.647923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.784" y="161.647923" fill="#3b82f6">3.2 (17)</text>
+<text class="coordinate-label" x="638.784" y="151.647923">(639,154)</text>
+</g>
+
+            <g class="element" data-id="e481634d-6281-41fb-ae7a-90bdf2d47985" data-tooltip="Content: 0.0 (27)
+X: 721.6  Y: 153.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.591" y="153.647923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.591" y="161.647923" fill="#3b82f6">0.0 (27)</text>
+<text class="coordinate-label" x="721.591" y="151.647923">(722,154)</text>
+</g>
+
+            <g class="element" data-id="423c9e46-5587-459c-932d-52a4741346ff" data-tooltip="Content: Blmbg. U.S. Aggregate Index
+X: 27.6  Y: 167.1
+Width: 106.2  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.558999999999916" y="167.05292300000002" width="106.16000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.558999999999916" y="175.05292300000002" fill="#ef4444">Blmbg. U.S. Aggregate Index</text>
+<text class="coordinate-label" x="27.558999999999916" y="165.05292300000002">(28,167)</text>
+</g>
+
+            <g class="element" data-id="946fa458-b0ef-4cdf-99be-efea634d3b82" data-tooltip="Content: 1.5 (63)
+X: 306.5  Y: 167.1
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.53899999999993" y="167.05292300000002" width="32.97000000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.53899999999993" y="175.05292300000002" fill="#3b82f6">1.5 (63)</text>
+<text class="coordinate-label" x="306.53899999999993" y="165.05292300000002">(307,167)</text>
+</g>
+
+            <g class="element" data-id="26995583-2cb1-4184-94e4-b34c00dc2c3a" data-tooltip="Content: 0.8 (75)
+X: 390.3  Y: 167.1
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.34899999999993" y="167.05292300000002" width="31.970000000000027" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.34899999999993" y="175.05292300000002" fill="#3b82f6">0.8 (75)</text>
+<text class="coordinate-label" x="390.34899999999993" y="165.05292300000002">(390,167)</text>
+</g>
+
+            <g class="element" data-id="33c5ede1-553a-456b-9714-2425e4aa3d50" data-tooltip="Content: -4.0 (87)
+X: 470.4  Y: 167.1
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="470.4389999999999" y="167.05292300000002" width="34.690000000000055" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="472.4389999999999" y="175.05292300000002" fill="#3b82f6">-4.0 (87)</text>
+<text class="coordinate-label" x="470.4389999999999" y="165.05292300000002">(470,167)</text>
+</g>
+
+            <g class="element" data-id="f6682daa-3949-416e-8dc6-19428d124b7a" data-tooltip="Content: -0.9 (85)
+X: 553.2  Y: 167.1
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="553.209" y="167.05292300000002" width="34.68999999999983" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="555.209" y="175.05292300000002" fill="#3b82f6">-0.9 (85)</text>
+<text class="coordinate-label" x="553.209" y="165.05292300000002">(553,167)</text>
+</g>
+
+            <g class="element" data-id="b1290fbe-dde4-43ac-981b-3278e7de0199" data-tooltip="Content: 2.1 (66)
+X: 638.8  Y: 167.1
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7689999999998" y="167.05292300000002" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7689999999998" y="175.05292300000002" fill="#3b82f6">2.1 (66)</text>
+<text class="coordinate-label" x="638.7689999999998" y="165.05292300000002">(639,167)</text>
+</g>
+
+            <g class="element" data-id="b65e3e9f-ee42-429d-aa57-433720b20ccc" data-tooltip="Content: -0.8 (82)
+X: 718.8  Y: 167.1
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="718.8389999999996" y="167.05292300000002" width="34.679999999999836" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="720.8389999999996" y="175.05292300000002" fill="#3b82f6">-0.8 (82)</text>
+<text class="coordinate-label" x="718.8389999999996" y="165.05292300000002">(719,167)</text>
+</g>
+
+            <g class="element" data-id="0999e817-6811-498f-b397-124b6d1e5a77" data-tooltip="Content: Vinter Mutual Fund US Fixed Core Median
+X: 34.4  Y: 180.6
+Width: 154.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.398999999999916" y="180.59792300000004" width="154.42000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.398999999999916" y="188.59792300000004" fill="#ef4444">Vinter Mutual Fund US Fixed Core Median</text>
+<text class="coordinate-label" x="34.398999999999916" y="178.59792300000004">(34,181)</text>
+</g>
+
+            <g class="element" data-id="f49845dd-4d72-4fe8-90ac-ac84e49de891" data-tooltip="Content: 1.6
+X: 302.4  Y: 180.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="302.43899999999996" y="180.59792300000004" width="11.39999999999992" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.43899999999996" y="188.59792300000004" fill="#3b82f6">1.6</text>
+<text class="coordinate-label" x="302.43899999999996" y="178.59792300000004">(302,181)</text>
+</g>
+
+            <g class="element" data-id="ac52493b-128f-49ee-9953-c4d10dabc7db" data-tooltip="Content: 1.2
+X: 386.2  Y: 180.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.2489999999999" y="180.59792300000004" width="11.39999999999992" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.2489999999999" y="188.59792300000004" fill="#3b82f6">1.2</text>
+<text class="coordinate-label" x="386.2489999999999" y="178.59792300000004">(386,181)</text>
+</g>
+
+            <g class="element" data-id="0fa609f4-28e5-4838-a43c-b5bf1dd2397d" data-tooltip="Content: -2.7
+X: 466.3  Y: 180.6
+Width: 14.1  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="466.3489999999998" y="180.59792300000004" width="14.120000000000061" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="468.3489999999998" y="188.59792300000004" fill="#3b82f6">-2.7</text>
+<text class="coordinate-label" x="466.3489999999998" y="178.59792300000004">(466,181)</text>
+</g>
+
+            <g class="element" data-id="8f5e5a6b-f54c-4b1f-8f71-57ee980e8c88" data-tooltip="Content: 0.7
+X: 551.9  Y: 180.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="551.8589999999998" y="180.59792300000004" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.8589999999998" y="188.59792300000004" fill="#3b82f6">0.7</text>
+<text class="coordinate-label" x="551.8589999999998" y="178.59792300000004">(552,181)</text>
+</g>
+
+            <g class="element" data-id="9aaa3498-c415-4815-8e88-6fd6d9f560b5" data-tooltip="Content: 2.4
+X: 634.7  Y: 180.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="634.6789999999996" y="180.59792300000004" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.6789999999996" y="188.59792300000004" fill="#3b82f6">2.4</text>
+<text class="coordinate-label" x="634.6789999999996" y="178.59792300000004">(635,181)</text>
+</g>
+
+            <g class="element" data-id="912161b3-9805-47ee-ae92-fa918ad483c4" data-tooltip="Content: -0.4
+X: 714.7  Y: 180.6
+Width: 14.1  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="714.7389999999995" y="180.59792300000004" width="14.11999999999989" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="716.7389999999995" y="188.59792300000004" fill="#3b82f6">-0.4</text>
+<text class="coordinate-label" x="714.7389999999995" y="178.59792300000004">(715,181)</text>
+</g>
+
+            <g class="element" data-id="93a9e498-6c9a-431b-a81e-009e9274f115" data-tooltip="Content: Primerio Diversified Real Asset
+X: 21.6  Y: 201.3
+Width: 112.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="21.649199999999915" y="201.272923" width="112.93" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="23.649199999999915" y="209.272923" fill="#ef4444">Primerio Diversified Real Asset</text>
+<text class="coordinate-label" x="21.649199999999915" y="199.272923">(22,201)</text>
+</g>
+
+            <g class="element" data-id="47b12de7-64c2-4f95-a1ac-91746a5136b6" data-tooltip="Content: 3.1 (61)
+X: 306.6  Y: 201.3
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5551999999999" y="201.272923" width="32.96100000000001" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5551999999999" y="209.272923" fill="#3b82f6">3.1 (61)</text>
+<text class="coordinate-label" x="306.5551999999999" y="199.272923">(307,201)</text>
+</g>
+
+            <g class="element" data-id="734778f5-7760-4d21-962d-0390cc0e2d67" data-tooltip="Content: 3.8 (63)
+X: 390.4  Y: 201.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3621999999999" y="201.272923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3621999999999" y="209.272923" fill="#3b82f6">3.8 (63)</text>
+<text class="coordinate-label" x="390.3621999999999" y="199.272923">(390,201)</text>
+</g>
+
+            <g class="element" data-id="80aac315-0931-49c5-b551-c6a2969b660e" data-tooltip="Content: 8.7 (27)
+X: 473.2  Y: 201.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.16919999999993" y="201.272923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.16919999999993" y="209.272923" fill="#3b82f6">8.7 (27)</text>
+<text class="coordinate-label" x="473.16919999999993" y="199.272923">(473,201)</text>
+</g>
+
+            <g class="element" data-id="f7488fac-fd6e-423a-80f7-140ffde5f251" data-tooltip="Content: -0.8 (58)
+X: 553.2  Y: 201.3
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="553.2462" y="201.272923" width="34.69100000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="555.2462" y="209.272923" fill="#3b82f6">-0.8 (58)</text>
+<text class="coordinate-label" x="553.2462" y="199.272923">(553,201)</text>
+</g>
+
+            <g class="element" data-id="f155fc11-3f94-44ba-a62f-3d6d1d2cb828" data-tooltip="Content: 0.5 (54)
+X: 638.8  Y: 201.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7832" y="201.272923" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7832" y="209.272923" fill="#3b82f6">0.5 (54)</text>
+<text class="coordinate-label" x="638.7832" y="199.272923">(639,201)</text>
+</g>
+
+            <g class="element" data-id="f388d901-495d-4151-99ef-90e77ac08044" data-tooltip="Content: -0.8 (68) 3
+X: 676.6  Y: 201.3
+Width: 77.0  Height: 11.0
+Page: 20
+Type: text_block">
+                <rect x="676.5512000000001" y="201.272923" width="77.0" height="10.95999999999998" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="678.5512000000001" y="210.23292299999997" fill="#3b82f6">-0.8 (68) 3</text>
+<text class="coordinate-label" x="676.5512000000001" y="199.272923">(677,201)</text>
+</g>
+
+            <g class="element" data-id="85ca6616-6847-4a9c-981e-aa09357b74e3" data-tooltip="Content: Primerio Diversified Real Asset Index
+X: 28.5  Y: 214.7
+Width: 135.3  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="28.491099999999907" y="214.67792300000002" width="135.27" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="30.491099999999907" y="222.67792300000002" fill="#ef4444">Primerio Diversified Real Asset Index</text>
+<text class="coordinate-label" x="28.491099999999907" y="212.67792300000002">(28,215)</text>
+</g>
+
+            <g class="element" data-id="a0832e52-5092-4f86-be52-da70cb6a95f3" data-tooltip="Content: 3.2 (57)
+X: 306.6  Y: 214.7
+Width: 32.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5510999999999" y="214.67792300000002" width="32.940000000000055" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5510999999999" y="222.67792300000002" fill="#3b82f6">3.2 (57)</text>
+<text class="coordinate-label" x="306.5510999999999" y="212.67792300000002">(307,215)</text>
+</g>
+
+            <g class="element" data-id="b79c0a7b-bddb-4e7a-a3c5-079e04795ed8" data-tooltip="Content: 3.6 (75)
+X: 390.3  Y: 214.7
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3110999999999" y="214.67792300000002" width="31.990000000000066" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3110999999999" y="222.67792300000002" fill="#3b82f6">3.6 (75)</text>
+<text class="coordinate-label" x="390.3110999999999" y="212.67792300000002">(390,215)</text>
+</g>
+
+            <g class="element" data-id="7be0c5d8-7b0c-4b53-ade0-17c4365f8056" data-tooltip="Content: 7.9 (53)
+X: 473.2  Y: 214.7
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.15109999999993" y="214.67792300000002" width="31.930000000000064" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.15109999999993" y="222.67792300000002" fill="#3b82f6">7.9 (53)</text>
+<text class="coordinate-label" x="473.15109999999993" y="212.67792300000002">(473,215)</text>
+</g>
+
+            <g class="element" data-id="cf540e49-c090-415b-a9e9-2a9b4c676723" data-tooltip="Content: -0.5 (51)
+X: 553.2  Y: 214.7
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="553.2411" y="214.67792300000002" width="34.690000000000055" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="555.2411" y="222.67792300000002" fill="#3b82f6">-0.5 (51)</text>
+<text class="coordinate-label" x="553.2411" y="212.67792300000002">(553,215)</text>
+</g>
+
+            <g class="element" data-id="8d51dad1-66e1-460c-8c3f-b725a65e63f4" data-tooltip="Content: -0.1 (59)
+X: 636.1  Y: 214.7
+Width: 34.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="636.0510999999999" y="214.67792300000002" width="34.690000000000055" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="638.0510999999999" y="222.67792300000002" fill="#3b82f6">-0.1 (59)</text>
+<text class="coordinate-label" x="636.0510999999999" y="212.67792300000002">(636,215)</text>
+</g>
+
+            <g class="element" data-id="4bf4f335-f0ac-433f-8ae5-ee30b9e616dd" data-tooltip="Content: -1.2 (73) 4
+X: 676.6  Y: 214.7
+Width: 77.0  Height: 11.0
+Page: 20
+Type: text_block">
+                <rect x="676.5510999999999" y="214.67792300000002" width="77.0" height="10.95999999999998" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="678.5510999999999" y="223.637923" fill="#3b82f6">-1.2 (73) 4</text>
+<text class="coordinate-label" x="676.5510999999999" y="212.67792300000002">(677,215)</text>
+</g>
+
+            <g class="element" data-id="5ba1956b-8204-4a55-a002-c7b6e48cce61" data-tooltip="Content: Vinter Mutual Fund Diversified Inflation Hedge
+X: 34.4  Y: 228.2
+Width: 167.2  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.39789999999988" y="228.223123" width="167.20999999999998" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.39789999999988" y="236.223123" fill="#ef4444">Vinter Mutual Fund Diversified Inflation Hedge</text>
+<text class="coordinate-label" x="34.39789999999988" y="226.223123">(34,228)</text>
+</g>
+
+            <g class="element" data-id="855d76f6-c397-41a6-a20a-92bd7447952a" data-tooltip="Content: 3.4
+X: 302.4  Y: 228.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="302.43789999999984" y="228.223123" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.43789999999984" y="236.223123" fill="#3b82f6">3.4</text>
+<text class="coordinate-label" x="302.43789999999984" y="226.223123">(302,228)</text>
+</g>
+
+            <g class="element" data-id="21d78821-f7dc-444e-82f5-1053000c854e" data-tooltip="Content: 4.1
+X: 386.2  Y: 228.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.2478999999998" y="228.223123" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.2478999999998" y="236.223123" fill="#3b82f6">4.1</text>
+<text class="coordinate-label" x="386.2478999999998" y="226.223123">(386,228)</text>
+</g>
+
+            <g class="element" data-id="dbe70b3a-c550-4151-9d0e-15930215886b" data-tooltip="Content: 7.9
+X: 469.1  Y: 228.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="469.05789999999973" y="228.223123" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="471.05789999999973" y="236.223123" fill="#3b82f6">7.9</text>
+<text class="coordinate-label" x="469.05789999999973" y="226.223123">(469,228)</text>
+</g>
+
+            <g class="element" data-id="0cac1769-91f2-45bc-9dd0-0e0d47c00583" data-tooltip="Content: -0.5
+X: 549.1  Y: 228.2
+Width: 14.1  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="549.1078999999997" y="228.223123" width="14.11999999999989" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="551.1078999999997" y="236.223123" fill="#3b82f6">-0.5</text>
+<text class="coordinate-label" x="549.1078999999997" y="226.223123">(549,228)</text>
+</g>
+
+            <g class="element" data-id="682e55b4-cd27-41cb-987f-239a7976f644" data-tooltip="Content: 0.6
+X: 634.7  Y: 228.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="634.6778999999995" y="228.223123" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.6778999999995" y="236.223123" fill="#3b82f6">0.6</text>
+<text class="coordinate-label" x="634.6778999999995" y="226.223123">(635,228)</text>
+</g>
+
+            <g class="element" data-id="b1e066e3-442c-438d-a5b5-b86a214e053d" data-tooltip="Content: -0.7
+X: 714.7  Y: 228.2
+Width: 14.1  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="714.7378999999994" y="228.223123" width="14.11999999999989" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="716.7378999999994" y="236.223123" fill="#3b82f6">-0.7</text>
+<text class="coordinate-label" x="714.7378999999994" y="226.223123">(715,228)</text>
+</g>
+
+            <g class="element" data-id="f84bd0ea-be8e-4ac4-ba3c-373c8193ffe3" data-tooltip="Content: CPI + 3%
+X: 27.6  Y: 241.6
+Width: 34.8  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.557999999999883" y="241.62812300000002" width="34.849999999999994" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.557999999999883" y="249.62812300000002" fill="#ef4444">CPI + 3%</text>
+<text class="coordinate-label" x="27.557999999999883" y="239.62812300000002">(28,242)</text>
+</g>
+
+            <g class="element" data-id="7524fce5-f0b8-4179-952e-0a43eb24403f" data-tooltip="Content: 5.8 (7)
+X: 306.5  Y: 241.6
+Width: 28.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5379999999999" y="241.62812300000002" width="28.410000000000025" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5379999999999" y="249.62812300000002" fill="#3b82f6">5.8 (7)</text>
+<text class="coordinate-label" x="306.5379999999999" y="239.62812300000002">(307,242)</text>
+</g>
+
+            <g class="element" data-id="2b2745eb-4366-4cc9-a1b2-ba31aadae80e" data-tooltip="Content: 7.0 (8)
+X: 390.3  Y: 241.6
+Width: 27.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3479999999999" y="241.62812300000002" width="27.410000000000025" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3479999999999" y="249.62812300000002" fill="#3b82f6">7.0 (8)</text>
+<text class="coordinate-label" x="390.3479999999999" y="239.62812300000002">(390,242)</text>
+</g>
+
+            <g class="element" data-id="5827e6e5-ff97-4270-b24e-8dbd4dda521e" data-tooltip="Content: 9.0 (25)
+X: 473.1  Y: 241.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.0979999999999" y="241.62812300000002" width="32.0" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.0979999999999" y="249.62812300000002" fill="#3b82f6">9.0 (25)</text>
+<text class="coordinate-label" x="473.0979999999999" y="239.62812300000002">(473,242)</text>
+</g>
+
+            <g class="element" data-id="0256dd66-508f-4e93-a111-acf0b865da92" data-tooltip="Content: 6.1 (16)
+X: 556.0  Y: 241.6
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="555.9579999999999" y="241.62812300000002" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.9579999999999" y="249.62812300000002" fill="#3b82f6">6.1 (16)</text>
+<text class="coordinate-label" x="555.9579999999999" y="239.62812300000002">(556,242)</text>
+</g>
+
+            <g class="element" data-id="dfa32b41-70d8-4d5d-b2bb-28eb2f92b455" data-tooltip="Content: 4.3 (4)
+X: 638.8  Y: 241.6
+Width: 27.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7679999999997" y="241.62812300000002" width="27.37999999999988" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7679999999997" y="249.62812300000002" fill="#3b82f6">4.3 (4)</text>
+<text class="coordinate-label" x="638.7679999999997" y="239.62812300000002">(639,242)</text>
+</g>
+
+            <g class="element" data-id="3de7433b-d6c2-4c8a-895e-ebb4ddcf6819" data-tooltip="Content: 1.8 (6)
+X: 721.6  Y: 241.6
+Width: 27.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5879999999995" y="241.62812300000002" width="27.36999999999989" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5879999999995" y="249.62812300000002" fill="#3b82f6">1.8 (6)</text>
+<text class="coordinate-label" x="721.5879999999995" y="239.62812300000002">(722,242)</text>
+</g>
+
+            <g class="element" data-id="43b3c77b-17df-4381-8413-ad951de56dd8" data-tooltip="Content: E. Swan Kost Equity Income Fund (BUJBY)
+X: 24.3  Y: 262.4
+Width: 158.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="24.31789999999988" y="262.373123" width="158.49000000000007" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="26.31789999999988" y="270.373123" fill="#ef4444">E. Swan Kost Equity Income Fund (BUJBY)</text>
+<text class="coordinate-label" x="24.31789999999988" y="260.373123">(24,262)</text>
+</g>
+
+            <g class="element" data-id="975f25d9-ef21-4547-99a9-16c628b1d04b" data-tooltip="Content: 8.6 (82)
+X: 306.6  Y: 262.4
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5538999999999" y="262.373123" width="32.96100000000001" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5538999999999" y="270.373123" fill="#3b82f6">8.6 (82)</text>
+<text class="coordinate-label" x="306.5538999999999" y="260.373123">(307,262)</text>
+</g>
+
+            <g class="element" data-id="77d547cd-5082-4451-84b0-4b69ddb5f8cf" data-tooltip="Content: 7.8 (70)
+X: 390.4  Y: 262.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3608999999999" y="262.373123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3608999999999" y="270.373123" fill="#3b82f6">7.8 (70)</text>
+<text class="coordinate-label" x="390.3608999999999" y="260.373123">(390,262)</text>
+</g>
+
+            <g class="element" data-id="31966635-8dce-410d-8080-aafabaa001ca" data-tooltip="Content: 15.9 (30)
+X: 468.6  Y: 262.4
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="468.60689999999994" y="262.373123" width="36.52199999999999" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="470.60689999999994" y="270.373123" fill="#3b82f6">15.9 (30)</text>
+<text class="coordinate-label" x="468.60689999999994" y="260.373123">(469,262)</text>
+</g>
+
+            <g class="element" data-id="dc3b8828-ab3b-4869-a0f4-fec894404988" data-tooltip="Content: 8.3 (88)
+X: 556.0  Y: 262.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="555.9748" y="262.373123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.9748" y="270.373123" fill="#3b82f6">8.3 (88)</text>
+<text class="coordinate-label" x="555.9748" y="260.373123">(556,262)</text>
+</g>
+
+            <g class="element" data-id="708876ff-08a8-4e43-8d8d-f48dba803169" data-tooltip="Content: 2.5 (80)
+X: 638.8  Y: 262.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7817999999999" y="262.373123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7817999999999" y="270.373123" fill="#3b82f6">2.5 (80)</text>
+<text class="coordinate-label" x="638.7817999999999" y="260.373123">(639,262)</text>
+</g>
+
+            <g class="element" data-id="f3565476-b6e6-4fba-b063-1ce5ac2a526b" data-tooltip="Content: 3.2 (82)
+X: 721.6  Y: 262.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5887999999999" y="262.373123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5887999999999" y="270.373123" fill="#3b82f6">3.2 (82)</text>
+<text class="coordinate-label" x="721.5887999999999" y="260.373123">(722,262)</text>
+</g>
+
+            <g class="element" data-id="3ca8883b-b303-4dae-aed6-1759a4cbd928" data-tooltip="Content: Russell 1000 Value Index
+X: 27.6  Y: 275.8
+Width: 93.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.5897999999998" y="275.77812300000005" width="92.97000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.5897999999998" y="283.77812300000005" fill="#ef4444">Russell 1000 Value Index</text>
+<text class="coordinate-label" x="27.5897999999998" y="273.77812300000005">(28,276)</text>
+</g>
+
+            <g class="element" data-id="a5d4502d-9a8b-44bc-b75c-741fee79780f" data-tooltip="Content: 9.2 (62)
+X: 306.6  Y: 275.8
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5697999999998" y="275.77812300000005" width="32.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5697999999998" y="283.77812300000005" fill="#3b82f6">9.2 (62)</text>
+<text class="coordinate-label" x="306.5697999999998" y="273.77812300000005">(307,276)</text>
+</g>
+
+            <g class="element" data-id="188b5dbc-4a2a-42c8-8e43-f73cebe4966c" data-tooltip="Content: 8.1 (64)
+X: 390.4  Y: 275.8
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3797999999998" y="275.77812300000005" width="31.970000000000027" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3797999999998" y="283.77812300000005" fill="#3b82f6">8.1 (64)</text>
+<text class="coordinate-label" x="390.3797999999998" y="273.77812300000005">(390,276)</text>
+</g>
+
+            <g class="element" data-id="e179143a-5564-4547-88ed-77f86adf0761" data-tooltip="Content: 14.3 (47)
+X: 468.6  Y: 275.8
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="468.6297999999998" y="275.77812300000005" width="36.53000000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="470.6297999999998" y="283.77812300000005" fill="#3b82f6">14.3 (47)</text>
+<text class="coordinate-label" x="468.6297999999998" y="273.77812300000005">(469,276)</text>
+</g>
+
+            <g class="element" data-id="737e6243-971e-4bf2-9e4b-43105284d456" data-tooltip="Content: 11.5 (63)
+X: 551.4  Y: 275.8
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.4297999999999" y="275.77812300000005" width="36.49999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.4297999999999" y="283.77812300000005" fill="#3b82f6">11.5 (63)</text>
+<text class="coordinate-label" x="551.4297999999999" y="273.77812300000005">(551,276)</text>
+</g>
+
+            <g class="element" data-id="fc15c4b9-c05e-4fd4-96a0-66dae52c873f" data-tooltip="Content: 5.1 (53)
+X: 638.8  Y: 275.8
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7997999999997" y="275.77812300000005" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7997999999997" y="283.77812300000005" fill="#3b82f6">5.1 (53)</text>
+<text class="coordinate-label" x="638.7997999999997" y="273.77812300000005">(639,276)</text>
+</g>
+
+            <g class="element" data-id="7136bce9-6d25-4fbb-b203-58213da675d3" data-tooltip="Content: 4.1 (63)
+X: 721.6  Y: 275.8
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.6197999999995" y="275.77812300000005" width="31.929999999999836" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.6197999999995" y="283.77812300000005" fill="#3b82f6">4.1 (63)</text>
+<text class="coordinate-label" x="721.6197999999995" y="273.77812300000005">(722,276)</text>
+</g>
+
+            <g class="element" data-id="bfde6c3a-6d51-468e-a88a-e13da83173bd" data-tooltip="Content: Vinter Mutual Fund US Equity Large Cap Value Median
+X: 34.4  Y: 289.3
+Width: 200.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.3967999999998" y="289.323123" width="200.92000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.3967999999998" y="297.323123" fill="#ef4444">Vinter Mutual Fund US Equity Large Cap Value Media...</text>
+<text class="coordinate-label" x="34.3967999999998" y="287.323123">(34,289)</text>
+</g>
+
+            <g class="element" data-id="eb172808-52fb-4dd7-a215-3f3e7e365b4c" data-tooltip="Content: 9.6
+X: 302.4  Y: 289.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="302.4367999999999" y="289.323123" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.4367999999999" y="297.323123" fill="#3b82f6">9.6</text>
+<text class="coordinate-label" x="302.4367999999999" y="287.323123">(302,289)</text>
+</g>
+
+            <g class="element" data-id="8ed89ecb-97de-4c10-8217-9c0f13068824" data-tooltip="Content: 8.6
+X: 386.2  Y: 289.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.24679999999984" y="289.323123" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.24679999999984" y="297.323123" fill="#3b82f6">8.6</text>
+<text class="coordinate-label" x="386.24679999999984" y="287.323123">(386,289)</text>
+</g>
+
+            <g class="element" data-id="c2d043c4-38f7-4d87-b147-80bc28f1c80f" data-tooltip="Content: 14.2
+X: 464.5  Y: 289.3
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="464.4967999999998" y="289.323123" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="466.4967999999998" y="297.323123" fill="#3b82f6">14.2</text>
+<text class="coordinate-label" x="464.4967999999998" y="287.323123">(464,289)</text>
+</g>
+
+            <g class="element" data-id="a57019c0-a7db-46d1-8a31-62a3ec1f0d06" data-tooltip="Content: 13.0
+X: 547.3  Y: 289.3
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="547.2967999999996" y="289.323123" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.2967999999996" y="297.323123" fill="#3b82f6">13.0</text>
+<text class="coordinate-label" x="547.2967999999996" y="287.323123">(547,289)</text>
+</g>
+
+            <g class="element" data-id="e85ad837-ebd7-4c10-af7a-ddc17c248a12" data-tooltip="Content: 5.4
+X: 634.7  Y: 289.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="634.6767999999994" y="289.323123" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.6767999999994" y="297.323123" fill="#3b82f6">5.4</text>
+<text class="coordinate-label" x="634.6767999999994" y="287.323123">(635,289)</text>
+</g>
+
+            <g class="element" data-id="cf837ef8-71ea-4696-b038-22181b66248e" data-tooltip="Content: 4.8
+X: 717.5  Y: 289.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="717.4867999999992" y="289.323123" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="719.4867999999992" y="297.323123" fill="#3b82f6">4.8</text>
+<text class="coordinate-label" x="717.4867999999992" y="287.323123">(717,289)</text>
+</g>
+
+            <g class="element" data-id="e2f8e725-9373-4e61-bca8-a9f920631540" data-tooltip="Content: E. Swan Kost Blue Chip Growth Fund (GHJVL)
+X: 20.7  Y: 310.0
+Width: 170.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="20.7167999999998" y="309.997123" width="170.7389999999999" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="22.7167999999998" y="317.997123" fill="#ef4444">E. Swan Kost Blue Chip Growth Fund (GHJVL)</text>
+<text class="coordinate-label" x="20.7167999999998" y="307.997123">(21,310)</text>
+</g>
+
+            <g class="element" data-id="a6b6635e-9bd4-44a8-b9f2-82e02d2a2ff4" data-tooltip="Content: 13.9 (47)
+X: 298.4  Y: 310.0
+Width: 37.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="298.42979999999983" y="309.997123" width="37.52199999999999" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="300.42979999999983" y="317.997123" fill="#3b82f6">13.9 (47)</text>
+<text class="coordinate-label" x="298.42979999999983" y="307.997123">(298,310)</text>
+</g>
+
+            <g class="element" data-id="86f1f6c6-fa96-4a36-b08a-973b3b76950b" data-tooltip="Content: 9.3 (92)
+X: 386.8  Y: 310.0
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="386.7977999999998" y="309.997123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.7977999999998" y="317.997123" fill="#3b82f6">9.3 (92)</text>
+<text class="coordinate-label" x="386.7977999999998" y="307.997123">(387,310)</text>
+</g>
+
+            <g class="element" data-id="68d89253-c88f-470a-a5ca-d6ea4c7ed37a" data-tooltip="Content: 5.8 (93)
+X: 469.6  Y: 310.0
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="469.60479999999984" y="309.997123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="471.60479999999984" y="317.997123" fill="#3b82f6">5.8 (93)</text>
+<text class="coordinate-label" x="469.60479999999984" y="307.997123">(470,310)</text>
+</g>
+
+            <g class="element" data-id="3176403f-afe9-4e8c-b98b-7a61cfd3a371" data-tooltip="Content: 26.2 (41)
+X: 547.9  Y: 310.0
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="547.8509999999999" y="309.997123" width="36.52200000000005" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.8509999999999" y="317.997123" fill="#3b82f6">26.2 (41)</text>
+<text class="coordinate-label" x="547.8509999999999" y="307.997123">(548,310)</text>
+</g>
+
+            <g class="element" data-id="4f8770ea-e088-4247-b3ad-fdddac9941b4" data-tooltip="Content: 35.0 (13)
+X: 630.7  Y: 310.0
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="630.6579999999999" y="309.997123" width="36.52200000000005" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="632.6579999999999" y="317.997123" fill="#3b82f6">35.0 (13)</text>
+<text class="coordinate-label" x="630.6579999999999" y="307.997123">(631,310)</text>
+</g>
+
+            <g class="element" data-id="5a2eb50b-fe92-4839-8103-8c46d9e361a3" data-tooltip="Content: 16.0 (6)
+X: 713.5  Y: 310.0
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="713.4649999999999" y="309.997123" width="31.96199999999999" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="715.4649999999999" y="317.997123" fill="#3b82f6">16.0 (6)</text>
+<text class="coordinate-label" x="713.4649999999999" y="307.997123">(713,310)</text>
+</g>
+
+            <g class="element" data-id="e2c14ba7-4818-4c62-9091-ab839951a077" data-tooltip="Content: Russell 1000 Growth Index
+X: 27.6  Y: 323.4
+Width: 98.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.555899999999898" y="323.402123" width="98.42000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.555899999999898" y="331.402123" fill="#ef4444">Russell 1000 Growth Index</text>
+<text class="coordinate-label" x="27.555899999999898" y="321.402123">(28,323)</text>
+</g>
+
+            <g class="element" data-id="511caa6d-3ce1-4b32-9b04-bb62eb3cf8fe" data-tooltip="Content: 15.7 (4)
+X: 302.0  Y: 323.4
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="301.9758999999999" y="323.402123" width="32.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="303.9758999999999" y="331.402123" fill="#3b82f6">15.7 (4)</text>
+<text class="coordinate-label" x="301.9758999999999" y="321.402123">(302,323)</text>
+</g>
+
+            <g class="element" data-id="4069a523-5142-4f4d-9fd8-4cd2677bd052" data-tooltip="Content: 15.1 (7)
+X: 385.8  Y: 323.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="385.7858999999999" y="323.402123" width="31.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="387.7858999999999" y="331.402123" fill="#3b82f6">15.1 (7)</text>
+<text class="coordinate-label" x="385.7858999999999" y="321.402123">(386,323)</text>
+</g>
+
+            <g class="element" data-id="21767450-b7ae-45cd-bda4-6ee474adea68" data-tooltip="Content: 13.7 (7)
+X: 468.6  Y: 323.4
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="468.56589999999994" y="323.402123" width="32.0" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="470.56589999999994" y="331.402123" fill="#3b82f6">13.7 (7)</text>
+<text class="coordinate-label" x="468.56589999999994" y="321.402123">(469,323)</text>
+</g>
+
+            <g class="element" data-id="67ad5e62-10b1-4752-8787-1561ab765200" data-tooltip="Content: 27.1 (31)
+X: 551.4  Y: 323.4
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.3959" y="323.402123" width="36.49999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.3959" y="331.402123" fill="#3b82f6">27.1 (31)</text>
+<text class="coordinate-label" x="551.3959" y="321.402123">(551,323)</text>
+</g>
+
+            <g class="element" data-id="1b57e9d4-0995-4a62-b7cb-610755a8ec7d" data-tooltip="Content: 29.0 (43)
+X: 634.2  Y: 323.4
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="634.2058999999997" y="323.402123" width="36.49999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.2058999999997" y="331.402123" fill="#3b82f6">29.0 (43)</text>
+<text class="coordinate-label" x="634.2058999999997" y="321.402123">(634,323)</text>
+</g>
+
+            <g class="element" data-id="b58df210-4245-4619-8b5b-e96026464e45" data-tooltip="Content: 12.8 (48)
+X: 717.0  Y: 323.4
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="717.0158999999994" y="323.402123" width="36.49999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="719.0158999999994" y="331.402123" fill="#3b82f6">12.8 (48)</text>
+<text class="coordinate-label" x="717.0158999999994" y="321.402123">(717,323)</text>
+</g>
+
+            <g class="element" data-id="b27f7e93-c688-4175-89bb-12332f697549" data-tooltip="Content: Vinter Mutual Fund US Equity Large Cap Growth Median
+X: 34.4  Y: 336.9
+Width: 206.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.3958999999999" y="336.94712300000003" width="206.37000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.3958999999999" y="344.94712300000003" fill="#ef4444">Vinter Mutual Fund US Equity Large Cap Growth Medi...</text>
+<text class="coordinate-label" x="34.3958999999999" y="334.94712300000003">(34,337)</text>
+</g>
+
+            <g class="element" data-id="77af47f4-404b-4cd9-b646-5361dfc913e7" data-tooltip="Content: 13.8
+X: 297.9  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="297.8758999999999" y="336.94712300000003" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="299.8758999999999" y="344.94712300000003" fill="#3b82f6">13.8</text>
+<text class="coordinate-label" x="297.8758999999999" y="334.94712300000003">(298,337)</text>
+</g>
+
+            <g class="element" data-id="0bccf485-6679-4deb-85d0-ea47e4452454" data-tooltip="Content: 12.2
+X: 381.7  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="381.68589999999983" y="336.94712300000003" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="383.68589999999983" y="344.94712300000003" fill="#3b82f6">12.2</text>
+<text class="coordinate-label" x="381.68589999999983" y="334.94712300000003">(382,337)</text>
+</g>
+
+            <g class="element" data-id="73262978-dc0c-4a79-b345-b629cc9b86e5" data-tooltip="Content: 10.1
+X: 464.5  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="464.4958999999998" y="336.94712300000003" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="466.4958999999998" y="344.94712300000003" fill="#3b82f6">10.1</text>
+<text class="coordinate-label" x="464.4958999999998" y="334.94712300000003">(464,337)</text>
+</g>
+
+            <g class="element" data-id="a9bcaa12-ecc7-48e5-86a9-6c3f7821b057" data-tooltip="Content: 25.2
+X: 547.3  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="547.2958999999997" y="336.94712300000003" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.2958999999997" y="344.94712300000003" fill="#3b82f6">25.2</text>
+<text class="coordinate-label" x="547.2958999999997" y="334.94712300000003">(547,337)</text>
+</g>
+
+            <g class="element" data-id="510ae8a0-5e63-4760-9f3b-ce3d057775a0" data-tooltip="Content: 28.0
+X: 630.1  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="630.1058999999996" y="336.94712300000003" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="632.1058999999996" y="344.94712300000003" fill="#3b82f6">28.0</text>
+<text class="coordinate-label" x="630.1058999999996" y="334.94712300000003">(630,337)</text>
+</g>
+
+            <g class="element" data-id="f8dd81b1-3e41-4d81-80c3-48f6fb2686c3" data-tooltip="Content: 12.8
+X: 712.9  Y: 336.9
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="712.9258999999994" y="336.94712300000003" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="714.9258999999994" y="344.94712300000003" fill="#3b82f6">12.8</text>
+<text class="coordinate-label" x="712.9258999999994" y="334.94712300000003">(713,337)</text>
+</g>
+
+            <g class="element" data-id="a365cbec-cd1b-4b1d-83a5-3cffe9b6bca4" data-tooltip="Content: ESKIM US Mid-Cap Growth Fund (QRJIZV)
+X: 21.6  Y: 357.6
+Width: 158.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="21.6258999999999" y="357.622123" width="158.88000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="23.6258999999999" y="365.622123" fill="#ef4444">ESKIM US Mid-Cap Growth Fund (QRJIZV)</text>
+<text class="coordinate-label" x="21.6258999999999" y="355.622123">(22,358)</text>
+</g>
+
+            <g class="element" data-id="6621e37e-0504-489a-b1d9-e9413b264e93" data-tooltip="Content: 11.9 (22)
+X: 302.0  Y: 357.6
+Width: 37.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="301.9908999999999" y="357.622123" width="37.52199999999999" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="303.9908999999999" y="365.622123" fill="#3b82f6">11.9 (22)</text>
+<text class="coordinate-label" x="301.9908999999999" y="355.622123">(302,358)</text>
+</g>
+
+            <g class="element" data-id="1fb0c18a-1e8c-4793-83fa-8976f579d889" data-tooltip="Content: 8.9 (53)
+X: 390.4  Y: 357.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3588999999999" y="357.622123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3588999999999" y="365.622123" fill="#3b82f6">8.9 (53)</text>
+<text class="coordinate-label" x="390.3588999999999" y="355.622123">(390,358)</text>
+</g>
+
+            <g class="element" data-id="f5dce2a2-9455-4737-a89a-28d18ab1908c" data-tooltip="Content: 8.4 (38)
+X: 473.2  Y: 357.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.1658999999999" y="357.622123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.1658999999999" y="365.622123" fill="#3b82f6">8.4 (38)</text>
+<text class="coordinate-label" x="473.1658999999999" y="355.622123">(473,358)</text>
+</g>
+
+            <g class="element" data-id="9ae77ac5-4d6a-4e9f-8768-a917f1c5fed7" data-tooltip="Content: 17.3 (55)
+X: 551.4  Y: 357.6
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.4119" y="357.622123" width="36.52200000000005" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.4119" y="365.622123" fill="#3b82f6">17.3 (55)</text>
+<text class="coordinate-label" x="551.4119" y="355.622123">(551,358)</text>
+</g>
+
+            <g class="element" data-id="7d0a9b74-48a4-4f7e-b7d2-f11b9b5c3ded" data-tooltip="Content: 12.9 (68)
+X: 634.2  Y: 357.6
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="634.2189" y="357.622123" width="36.52200000000005" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.2189" y="365.622123" fill="#3b82f6">12.9 (68)</text>
+<text class="coordinate-label" x="634.2189" y="355.622123">(634,358)</text>
+</g>
+
+            <g class="element" data-id="4e50967a-add4-434d-8b84-713ef64baf99" data-tooltip="Content: 5.3 (63)
+X: 721.6  Y: 357.6
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5867999999999" y="357.622123" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5867999999999" y="365.622123" fill="#3b82f6">5.3 (63)</text>
+<text class="coordinate-label" x="721.5867999999999" y="355.622123">(722,358)</text>
+</g>
+
+            <g class="element" data-id="a8eb8a59-6a83-4156-acef-a14c41b10b89" data-tooltip="Content: Russell Midcap Growth Index
+X: 27.6  Y: 371.0
+Width: 106.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.58779999999985" y="371.02712299999996" width="106.61000000000001" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.58779999999985" y="379.02712299999996" fill="#ef4444">Russell Midcap Growth Index</text>
+<text class="coordinate-label" x="27.58779999999985" y="369.02712299999996">(28,371)</text>
+</g>
+
+            <g class="element" data-id="62573ea2-e2ca-4aec-b464-662a23d10a80" data-tooltip="Content: 11.5 (34)
+X: 302.0  Y: 371.0
+Width: 37.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="302.00779999999986" y="371.02712299999996" width="37.52000000000004" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.00779999999986" y="379.02712299999996" fill="#3b82f6">11.5 (34)</text>
+<text class="coordinate-label" x="302.00779999999986" y="369.02712299999996">(302,371)</text>
+</g>
+
+            <g class="element" data-id="65c81590-205f-496a-b3a6-389d95196b8a" data-tooltip="Content: 9.7 (27)
+X: 390.4  Y: 371.0
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.37779999999987" y="371.02712299999996" width="31.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.37779999999987" y="379.02712299999996" fill="#3b82f6">9.7 (27)</text>
+<text class="coordinate-label" x="390.37779999999987" y="369.02712299999996">(390,371)</text>
+</g>
+
+            <g class="element" data-id="fa9399de-1e9f-4d20-84f9-b5a150797b58" data-tooltip="Content: 7.6 (52)
+X: 473.2  Y: 371.0
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.1577999999999" y="371.02712299999996" width="31.99000000000001" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.1577999999999" y="379.02712299999996" fill="#3b82f6">7.6 (52)</text>
+<text class="coordinate-label" x="473.1577999999999" y="369.02712299999996">(473,371)</text>
+</g>
+
+            <g class="element" data-id="2416d5f2-feca-4082-9513-fa8f494f0b04" data-tooltip="Content: 23.1 (6)
+X: 551.4  Y: 371.0
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.4277999999999" y="371.02712299999996" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.4277999999999" y="379.02712299999996" fill="#3b82f6">23.1 (6)</text>
+<text class="coordinate-label" x="551.4277999999999" y="369.02712299999996">(551,371)</text>
+</g>
+
+            <g class="element" data-id="644aa08d-d1a5-4cf0-913b-05d5cf58c682" data-tooltip="Content: 15.9 (34)
+X: 634.2  Y: 371.0
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="634.2377999999998" y="371.02712299999996" width="36.49999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.2377999999998" y="379.02712299999996" fill="#3b82f6">15.9 (34)</text>
+<text class="coordinate-label" x="634.2377999999998" y="369.02712299999996">(634,371)</text>
+</g>
+
+            <g class="element" data-id="bc04f907-c615-45f9-a740-bfa30c272575" data-tooltip="Content: 6.2 (42)
+X: 721.6  Y: 371.0
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.6077999999995" y="371.02712299999996" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.6077999999995" y="379.02712299999996" fill="#3b82f6">6.2 (42)</text>
+<text class="coordinate-label" x="721.6077999999995" y="369.02712299999996">(722,371)</text>
+</g>
+
+            <g class="element" data-id="91d03653-02e0-4101-81b4-8ac4998aa80d" data-tooltip="Content: Vinter Mutual Fund US Equity Mid Cap Growth Median
+X: 34.4  Y: 384.6
+Width: 198.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.39479999999985" y="384.57112299999994" width="198.62" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.39479999999985" y="392.57112299999994" fill="#ef4444">Vinter Mutual Fund US Equity Mid Cap Growth Median</text>
+<text class="coordinate-label" x="34.39479999999985" y="382.57112299999994">(34,385)</text>
+</g>
+
+            <g class="element" data-id="f568ac6a-2006-404c-9ab7-0633b8d9c0a8" data-tooltip="Content: 10.9
+X: 297.9  Y: 384.6
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="297.8747999999999" y="384.57112299999994" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="299.8747999999999" y="392.57112299999994" fill="#3b82f6">10.9</text>
+<text class="coordinate-label" x="297.8747999999999" y="382.57112299999994">(298,385)</text>
+</g>
+
+            <g class="element" data-id="dbd9f636-1af1-4c72-8f00-c061f68bc227" data-tooltip="Content: 9.0
+X: 386.2  Y: 384.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.2447999999998" y="384.57112299999994" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.2447999999998" y="392.57112299999994" fill="#3b82f6">9.0</text>
+<text class="coordinate-label" x="386.2447999999998" y="382.57112299999994">(386,385)</text>
+</g>
+
+            <g class="element" data-id="e962c1c7-d577-4cc2-adc9-d847c499f26c" data-tooltip="Content: 7.8
+X: 469.1  Y: 384.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="469.06479999999976" y="384.57112299999994" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="471.06479999999976" y="392.57112299999994" fill="#3b82f6">7.8</text>
+<text class="coordinate-label" x="469.06479999999976" y="382.57112299999994">(469,385)</text>
+</g>
+
+            <g class="element" data-id="fd6778dd-5366-46cc-afaa-75907f0d4d69" data-tooltip="Content: 18.1
+X: 547.3  Y: 384.6
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="547.2947999999997" y="384.57112299999994" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.2947999999997" y="392.57112299999994" fill="#3b82f6">18.1</text>
+<text class="coordinate-label" x="547.2947999999997" y="382.57112299999994">(547,385)</text>
+</g>
+
+            <g class="element" data-id="d90ddcd4-6f7b-4ebe-86cc-1a8d49b0eb5e" data-tooltip="Content: 14.5
+X: 630.1  Y: 384.6
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="630.1047999999995" y="384.57112299999994" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="632.1047999999995" y="392.57112299999994" fill="#3b82f6">14.5</text>
+<text class="coordinate-label" x="630.1047999999995" y="382.57112299999994">(630,385)</text>
+</g>
+
+            <g class="element" data-id="d1e934a9-2312-44b1-9033-325cb5476628" data-tooltip="Content: 5.8
+X: 717.5  Y: 384.6
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="717.4847999999993" y="384.57112299999994" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="719.4847999999993" y="392.57112299999994" fill="#3b82f6">5.8</text>
+<text class="coordinate-label" x="717.4847999999993" y="382.57112299999994">(717,385)</text>
+</g>
+
+            <g class="element" data-id="6605a3a5-6f63-4d30-9719-b17d76b23e50" data-tooltip="Content: ESKIM US Small-Cap Value Fund (JSTVV)
+X: 23.0  Y: 405.2
+Width: 157.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="22.984899999999847" y="405.24572299999994" width="157.06000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="24.984899999999847" y="413.24572299999994" fill="#ef4444">ESKIM US Small-Cap Value Fund (JSTVV)</text>
+<text class="coordinate-label" x="22.984899999999847" y="403.24572299999994">(23,405)</text>
+</g>
+
+            <g class="element" data-id="0ad6ca17-d39c-47fd-af8f-e83f28d8295f" data-tooltip="Content: 8.2 (33)
+X: 306.6  Y: 405.2
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.55089999999984" y="405.24572299999994" width="32.96100000000001" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.55089999999984" y="413.24572299999994" fill="#3b82f6">8.2 (33)</text>
+<text class="coordinate-label" x="306.55089999999984" y="403.24572299999994">(307,405)</text>
+</g>
+
+            <g class="element" data-id="15c28b82-7c75-4890-bab6-095f3bdd967f" data-tooltip="Content: 5.0 (56)
+X: 390.4  Y: 405.2
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.35789999999986" y="405.24572299999994" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.35789999999986" y="413.24572299999994" fill="#3b82f6">5.0 (56)</text>
+<text class="coordinate-label" x="390.35789999999986" y="403.24572299999994">(390,405)</text>
+</g>
+
+            <g class="element" data-id="f06dbd84-9a76-4760-921d-e7e383f64f50" data-tooltip="Content: 12.7 (98)
+X: 468.6  Y: 405.2
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="468.6038999999999" y="405.24572299999994" width="36.52199999999999" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="470.6038999999999" y="413.24572299999994" fill="#3b82f6">12.7 (98)</text>
+<text class="coordinate-label" x="468.6038999999999" y="403.24572299999994">(469,405)</text>
+</g>
+
+            <g class="element" data-id="7335d812-eaf0-4ebc-848e-a6767181d80e" data-tooltip="Content: 5.3 (84)
+X: 556.0  Y: 405.2
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="555.9717999999999" y="405.24572299999994" width="31.954999999999927" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.9717999999999" y="413.24572299999994" fill="#3b82f6">5.3 (84)</text>
+<text class="coordinate-label" x="555.9717999999999" y="403.24572299999994">(556,405)</text>
+</g>
+
+            <g class="element" data-id="2bb50f23-fee3-4a0a-941e-ab5b208706d2" data-tooltip="Content: 3.8 (61)
+X: 638.8  Y: 405.2
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7787999999999" y="405.24572299999994" width="31.954999999999927" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7787999999999" y="413.24572299999994" fill="#3b82f6">3.8 (61)</text>
+<text class="coordinate-label" x="638.7787999999999" y="403.24572299999994">(639,405)</text>
+</g>
+
+            <g class="element" data-id="9a857ccc-9ba4-472a-89f5-d2d5404ba69a" data-tooltip="Content: 3.6 (54)
+X: 721.6  Y: 405.2
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5858" y="405.24572299999994" width="31.961000000000013" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5858" y="413.24572299999994" fill="#3b82f6">3.6 (54)</text>
+<text class="coordinate-label" x="721.5858" y="403.24572299999994">(722,405)</text>
+</g>
+
+            <g class="element" data-id="22ad189d-0355-4c4c-9f80-c3680e48eb8c" data-tooltip="Content: Russell 2000 Value Index
+X: 27.6  Y: 418.7
+Width: 93.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.586799999999872" y="418.6507229999999" width="92.97000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.586799999999872" y="426.6507229999999" fill="#ef4444">Russell 2000 Value Index</text>
+<text class="coordinate-label" x="27.586799999999872" y="416.6507229999999">(28,419)</text>
+</g>
+
+            <g class="element" data-id="a5718012-94df-4afe-83bf-860b51849030" data-tooltip="Content: 7.3 (62)
+X: 306.6  Y: 418.7
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5667999999999" y="418.6507229999999" width="32.97000000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5667999999999" y="426.6507229999999" fill="#3b82f6">7.3 (62)</text>
+<text class="coordinate-label" x="306.5667999999999" y="416.6507229999999">(307,419)</text>
+</g>
+
+            <g class="element" data-id="8abc0eea-783d-453f-830c-b6d81424ab55" data-tooltip="Content: 3.5 (82)
+X: 390.4  Y: 418.7
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3767999999999" y="418.6507229999999" width="31.970000000000027" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3767999999999" y="426.6507229999999" fill="#3b82f6">3.5 (82)</text>
+<text class="coordinate-label" x="390.3767999999999" y="416.6507229999999">(390,419)</text>
+</g>
+
+            <g class="element" data-id="7e324240-f9f5-4c5a-bed2-060298e85627" data-tooltip="Content: 15.4 (87)
+X: 468.6  Y: 418.7
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="468.6267999999999" y="418.6507229999999" width="36.53000000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="470.6267999999999" y="426.6507229999999" fill="#3b82f6">15.4 (87)</text>
+<text class="coordinate-label" x="468.6267999999999" y="416.6507229999999">(469,419)</text>
+</g>
+
+            <g class="element" data-id="9d3cbe4e-149b-482b-abf5-3c854d98af18" data-tooltip="Content: 6.0 (81)
+X: 556.0  Y: 418.7
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="555.9867999999999" y="418.6507229999999" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="557.9867999999999" y="426.6507229999999" fill="#3b82f6">6.0 (81)</text>
+<text class="coordinate-label" x="555.9867999999999" y="416.6507229999999">(556,419)</text>
+</g>
+
+            <g class="element" data-id="ded88d7a-487e-4c40-89af-032ece6d64c4" data-tooltip="Content: 2.5 (76)
+X: 638.8  Y: 418.7
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7967999999997" y="418.6507229999999" width="31.939999999999827" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7967999999997" y="426.6507229999999" fill="#3b82f6">2.5 (76)</text>
+<text class="coordinate-label" x="638.7967999999997" y="416.6507229999999">(639,419)</text>
+</g>
+
+            <g class="element" data-id="6b1505bf-2cd9-4efe-86b1-c6def7fb5da1" data-tooltip="Content: 3.2 (59)
+X: 721.6  Y: 418.7
+Width: 31.9  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.6167999999996" y="418.6507229999999" width="31.929999999999836" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.6167999999996" y="426.6507229999999" fill="#3b82f6">3.2 (59)</text>
+<text class="coordinate-label" x="721.6167999999996" y="416.6507229999999">(722,419)</text>
+</g>
+
+            <g class="element" data-id="97a91167-e45d-4003-a41f-ebae96dfdead" data-tooltip="Content: Vinter Mutual Fund US Equity Small Cap Value Median
+X: 34.4  Y: 432.2
+Width: 200.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.39369999999987" y="432.19572299999993" width="200.45000000000005" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.39369999999987" y="440.19572299999993" fill="#ef4444">Vinter Mutual Fund US Equity Small Cap Value Media...</text>
+<text class="coordinate-label" x="34.39369999999987" y="430.19572299999993">(34,432)</text>
+</g>
+
+            <g class="element" data-id="6138d9bd-aa09-4f4c-9490-21df87b86f8a" data-tooltip="Content: 7.9
+X: 302.4  Y: 432.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="302.43369999999993" y="432.19572299999993" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.43369999999993" y="440.19572299999993" fill="#3b82f6">7.9</text>
+<text class="coordinate-label" x="302.43369999999993" y="430.19572299999993">(302,432)</text>
+</g>
+
+            <g class="element" data-id="d95a0857-8745-4cc2-9a16-2677e28b1ba9" data-tooltip="Content: 5.1
+X: 386.2  Y: 432.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.2436999999999" y="432.19572299999993" width="11.399999999999977" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.2436999999999" y="440.19572299999993" fill="#3b82f6">5.1</text>
+<text class="coordinate-label" x="386.2436999999999" y="430.19572299999993">(386,432)</text>
+</g>
+
+            <g class="element" data-id="8a589ee4-7f4b-478b-8e81-d988b7a38441" data-tooltip="Content: 20.2
+X: 464.5  Y: 432.2
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="464.4936999999998" y="432.19572299999993" width="15.95999999999998" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="466.4936999999998" y="440.19572299999993" fill="#3b82f6">20.2</text>
+<text class="coordinate-label" x="464.4936999999998" y="430.19572299999993">(464,432)</text>
+</g>
+
+            <g class="element" data-id="8855a874-fe89-43fe-9afc-dc816e826458" data-tooltip="Content: 11.3
+X: 547.3  Y: 432.2
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="547.2936999999997" y="432.19572299999993" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.2936999999997" y="440.19572299999993" fill="#3b82f6">11.3</text>
+<text class="coordinate-label" x="547.2936999999997" y="430.19572299999993">(547,432)</text>
+</g>
+
+            <g class="element" data-id="0df6c6e1-3d32-4911-910d-ee1ea662b374" data-tooltip="Content: 4.6
+X: 634.7  Y: 432.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="634.6736999999995" y="432.19572299999993" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.6736999999995" y="440.19572299999993" fill="#3b82f6">4.6</text>
+<text class="coordinate-label" x="634.6736999999995" y="430.19572299999993">(635,432)</text>
+</g>
+
+            <g class="element" data-id="6d1d2f43-fc7d-4447-9719-7372eadace12" data-tooltip="Content: 3.7
+X: 717.5  Y: 432.2
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="717.4836999999993" y="432.19572299999993" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="719.4836999999993" y="440.19572299999993" fill="#3b82f6">3.7</text>
+<text class="coordinate-label" x="717.4836999999993" y="430.19572299999993">(717,432)</text>
+</g>
+
+            <g class="element" data-id="af6db93d-4240-49de-8ae2-52d27b0fc989" data-tooltip="Content: Badari International Strategic Equity (PHIS)
+X: 20.7  Y: 452.9
+Width: 158.2  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="20.71369999999987" y="452.87072299999994" width="158.16000000000003" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="22.71369999999987" y="460.87072299999994" fill="#ef4444">Badari International Strategic Equity (PHIS)</text>
+<text class="coordinate-label" x="20.71369999999987" y="450.87072299999994">(21,453)</text>
+</g>
+
+            <g class="element" data-id="a655d483-80ac-4098-b6fc-ba907d986746" data-tooltip="Content: 5.0 (65)
+X: 305.0  Y: 452.9
+Width: 33.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="304.96159999999986" y="452.87072299999994" width="33.10540000000003" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="306.96159999999986" y="460.87072299999994" fill="#3b82f6">5.0 (65)</text>
+<text class="coordinate-label" x="304.96159999999986" y="450.87072299999994">(305,453)</text>
+</g>
+
+            <g class="element" data-id="5b8f84d1-0b8c-45ab-8b74-48a4d44ecdb2" data-tooltip="Content: 3.5 (54)
+X: 389.0  Y: 452.9
+Width: 32.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="388.96699999999987" y="452.87072299999994" width="32.10000000000008" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="390.96699999999987" y="460.87072299999994" fill="#3b82f6">3.5 (54)</text>
+<text class="coordinate-label" x="388.96699999999987" y="450.87072299999994">(389,453)</text>
+</g>
+
+            <g class="element" data-id="7a9c6080-77c8-40e8-a2db-f357b3d35e5b" data-tooltip="Content: 7.3 (53)
+X: 472.2  Y: 452.9
+Width: 32.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="472.1531999999999" y="452.87072299999994" width="32.105399999999975" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="474.1531999999999" y="460.87072299999994" fill="#3b82f6">7.3 (53)</text>
+<text class="coordinate-label" x="472.1531999999999" y="450.87072299999994">(472,453)</text>
+</g>
+
+            <g class="element" data-id="32925ab0-f1fa-4b04-84b3-e344f649b420" data-tooltip="Content: 15.1 (55)
+X: 550.7  Y: 452.9
+Width: 36.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="550.6878999999999" y="452.87072299999994" width="36.66640000000007" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="552.6878999999999" y="460.87072299999994" fill="#3b82f6">15.1 (55)</text>
+<text class="coordinate-label" x="550.6878999999999" y="450.87072299999994">(551,453)</text>
+</g>
+
+            <g class="element" data-id="ae426709-2ecb-439a-b830-ac5e92d423db" data-tooltip="Content: 12.0 (36)
+X: 633.8  Y: 452.9
+Width: 36.7  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="633.7835999999999" y="452.87072299999994" width="36.66640000000007" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="635.7835999999999" y="460.87072299999994" fill="#3b82f6">12.0 (36)</text>
+<text class="coordinate-label" x="633.7835999999999" y="450.87072299999994">(634,453)</text>
+</g>
+
+            <g class="element" data-id="3e12c34b-ab16-44e8-af14-e53239d48f51" data-tooltip="Content: 3.9 (18)
+X: 721.4  Y: 452.9
+Width: 32.1  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.4403999999998" y="452.87072299999994" width="32.10530000000006" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.4403999999998" y="460.87072299999994" fill="#3b82f6">3.9 (18)</text>
+<text class="coordinate-label" x="721.4403999999998" y="450.87072299999994">(721,453)</text>
+</g>
+
+            <g class="element" data-id="b54fddcd-7041-4dfd-a676-1b5be7d473fe" data-tooltip="Content: MSCI AC World ex USA (Net)
+X: 27.6  Y: 466.3
+Width: 108.3  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.552699999999792" y="466.2757229999999" width="108.32000000000002" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.552699999999792" y="474.2757229999999" fill="#ef4444">MSCI AC World ex USA (Net)</text>
+<text class="coordinate-label" x="27.552699999999792" y="464.2757229999999">(28,466)</text>
+</g>
+
+            <g class="element" data-id="32f03ddc-31e0-4f66-87fe-cf1ada0279ef" data-tooltip="Content: 4.7 (73)
+X: 306.5  Y: 466.3
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5426999999998" y="466.2757229999999" width="32.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5426999999998" y="474.2757229999999" fill="#3b82f6">4.7 (73)</text>
+<text class="coordinate-label" x="306.5426999999998" y="464.2757229999999">(307,466)</text>
+</g>
+
+            <g class="element" data-id="5ce8055f-ddd3-4760-804f-ae9221a5f14f" data-tooltip="Content: 3.5 (53)
+X: 390.4  Y: 466.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3526999999998" y="466.2757229999999" width="31.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3526999999998" y="474.2757229999999" fill="#3b82f6">3.5 (53)</text>
+<text class="coordinate-label" x="390.3526999999998" y="464.2757229999999">(390,466)</text>
+</g>
+
+            <g class="element" data-id="a7e450cf-7588-4921-92ce-1a9ce6bcd3a9" data-tooltip="Content: 7.2 (54)
+X: 473.2  Y: 466.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.1526999999998" y="466.2757229999999" width="31.970000000000027" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.1526999999998" y="474.2757229999999" fill="#3b82f6">7.2 (54)</text>
+<text class="coordinate-label" x="473.1526999999998" y="464.2757229999999">(473,466)</text>
+</g>
+
+            <g class="element" data-id="7d71150d-947f-42df-aafe-31bb8b353017" data-tooltip="Content: 12.7 (74)
+X: 551.4  Y: 466.3
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.4026999999999" y="466.2757229999999" width="36.519999999999754" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.4026999999999" y="474.2757229999999" fill="#3b82f6">12.7 (74)</text>
+<text class="coordinate-label" x="551.4026999999999" y="464.2757229999999">(551,466)</text>
+</g>
+
+            <g class="element" data-id="dd1bb7d6-20b4-472e-9173-691058fa3b12" data-tooltip="Content: 9.5 (67)
+X: 638.8  Y: 466.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="638.7726999999996" y="466.2757229999999" width="31.95999999999981" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="640.7726999999996" y="474.2757229999999" fill="#3b82f6">9.5 (67)</text>
+<text class="coordinate-label" x="638.7726999999996" y="464.2757229999999">(639,466)</text>
+</g>
+
+            <g class="element" data-id="cae75e91-ef4e-4569-a6a0-f57572e3a0c4" data-tooltip="Content: 2.4 (58)
+X: 721.6  Y: 466.3
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5826999999995" y="466.2757229999999" width="31.95999999999981" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5826999999995" y="474.2757229999999" fill="#3b82f6">2.4 (58)</text>
+<text class="coordinate-label" x="721.5826999999995" y="464.2757229999999">(722,466)</text>
+</g>
+
+            <g class="element" data-id="151766e2-ab05-4b42-ae6f-32f36291cdd5" data-tooltip="Content: MSCI EAFE (Net)
+X: 27.6  Y: 479.8
+Width: 64.6  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="27.552699999999792" y="479.75072299999994" width="64.61000000000001" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="29.552699999999792" y="487.75072299999994" fill="#ef4444">MSCI EAFE (Net)</text>
+<text class="coordinate-label" x="27.552699999999792" y="477.75072299999994">(28,480)</text>
+</g>
+
+            <g class="element" data-id="161dd94b-beeb-482e-88ce-5b68f7b9a251" data-tooltip="Content: 5.4 (47)
+X: 306.5  Y: 479.8
+Width: 33.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="306.5426999999998" y="479.75072299999994" width="32.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="308.5426999999998" y="487.75072299999994" fill="#3b82f6">5.4 (47)</text>
+<text class="coordinate-label" x="306.5426999999998" y="477.75072299999994">(307,480)</text>
+</g>
+
+            <g class="element" data-id="53a479ba-4842-40b7-824a-d04827d1b446" data-tooltip="Content: 4.4 (34)
+X: 390.4  Y: 479.8
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="390.3526999999998" y="479.75072299999994" width="31.960000000000036" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="392.3526999999998" y="487.75072299999994" fill="#3b82f6">4.4 (34)</text>
+<text class="coordinate-label" x="390.3526999999998" y="477.75072299999994">(390,480)</text>
+</g>
+
+            <g class="element" data-id="6b0401dd-04d6-40ac-a2c2-6793f3934d2b" data-tooltip="Content: 8.9 (34)
+X: 473.2  Y: 479.8
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="473.1526999999998" y="479.75072299999994" width="31.970000000000027" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="475.1526999999998" y="487.75072299999994" fill="#3b82f6">8.9 (34)</text>
+<text class="coordinate-label" x="473.1526999999998" y="477.75072299999994">(473,480)</text>
+</g>
+
+            <g class="element" data-id="810ff76a-c33e-4908-baa4-17b90aec266c" data-tooltip="Content: 18.8 (22)
+X: 551.4  Y: 479.8
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="551.4026999999999" y="479.75072299999994" width="36.519999999999754" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="553.4026999999999" y="487.75072299999994" fill="#3b82f6">18.8 (22)</text>
+<text class="coordinate-label" x="551.4026999999999" y="477.75072299999994">(551,480)</text>
+</g>
+
+            <g class="element" data-id="be554a02-1bf6-4a33-9411-0f558d0bd9ee" data-tooltip="Content: 11.7 (39)
+X: 634.2  Y: 479.8
+Width: 36.5  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="634.2126999999996" y="479.75072299999994" width="36.519999999999754" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="636.2126999999996" y="487.75072299999994" fill="#3b82f6">11.7 (39)</text>
+<text class="coordinate-label" x="634.2126999999996" y="477.75072299999994">(634,480)</text>
+</g>
+
+            <g class="element" data-id="0477d131-bbfd-4d9c-86e7-203df0923485" data-tooltip="Content: 3.0 (43)
+X: 721.6  Y: 479.8
+Width: 32.0  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="721.5826999999994" y="479.75072299999994" width="31.95999999999981" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="723.5826999999994" y="487.75072299999994" fill="#3b82f6">3.0 (43)</text>
+<text class="coordinate-label" x="721.5826999999994" y="477.75072299999994">(722,480)</text>
+</g>
+
+            <g class="element" data-id="81c3d584-7509-475c-95c7-0fa96e83d2d0" data-tooltip="Content: Vinter Mutual Fund World ex US/EAFE Equity Median
+X: 34.4  Y: 493.3
+Width: 195.4  Height: 10.0
+Page: 20
+Type: text_block">
+                <rect x="34.39269999999979" y="493.29572299999995" width="195.40000000000006" height="10.0" 
+                      fill="#ef4444" stroke="#ef4444"/>
+                <text x="36.39269999999979" y="501.29572299999995" fill="#ef4444">Vinter Mutual Fund World ex US/EAFE Equity Median</text>
+<text class="coordinate-label" x="34.39269999999979" y="491.29572299999995">(34,493)</text>
+</g>
+
+            <g class="element" data-id="58f2238a-67e1-4948-99a4-2597e5569b3b" data-tooltip="Content: 5.3
+X: 302.4  Y: 493.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="302.43269999999984" y="493.29572299999995" width="11.400000000000034" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="304.43269999999984" y="501.29572299999995" fill="#3b82f6">5.3</text>
+<text class="coordinate-label" x="302.43269999999984" y="491.29572299999995">(302,493)</text>
+</g>
+
+            <g class="element" data-id="da870eac-f5f4-4f97-a186-69d8d4b9f2d0" data-tooltip="Content: 3.6
+X: 386.2  Y: 493.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="386.2426999999998" y="493.29572299999995" width="11.400000000000034" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="388.2426999999998" y="501.29572299999995" fill="#3b82f6">3.6</text>
+<text class="coordinate-label" x="386.2426999999998" y="491.29572299999995">(386,493)</text>
+</g>
+
+            <g class="element" data-id="08758c9b-555a-4715-9756-315326885521" data-tooltip="Content: 7.5
+X: 469.1  Y: 493.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="469.0626999999997" y="493.29572299999995" width="11.400000000000034" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="471.0626999999997" y="501.29572299999995" fill="#3b82f6">7.5</text>
+<text class="coordinate-label" x="469.0626999999997" y="491.29572299999995">(469,493)</text>
+</g>
+
+            <g class="element" data-id="de086f33-f953-4101-bee5-c220015d1360" data-tooltip="Content: 15.6
+X: 547.3  Y: 493.3
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="547.2926999999996" y="493.29572299999995" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="549.2926999999996" y="501.29572299999995" fill="#3b82f6">15.6</text>
+<text class="coordinate-label" x="547.2926999999996" y="491.29572299999995">(547,493)</text>
+</g>
+
+            <g class="element" data-id="b3611a5b-302a-4b02-b9e2-a2cfd9239e62" data-tooltip="Content: 10.8
+X: 630.1  Y: 493.3
+Width: 16.0  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="630.1026999999995" y="493.29572299999995" width="15.959999999999809" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="632.1026999999995" y="501.29572299999995" fill="#3b82f6">10.8</text>
+<text class="coordinate-label" x="630.1026999999995" y="491.29572299999995">(630,493)</text>
+</g>
+
+            <g class="element" data-id="0bfe9364-a21e-414b-a456-99698aa2e063" data-tooltip="Content: 2.7
+X: 717.5  Y: 493.3
+Width: 11.4  Height: 10.0
+Page: 20
+Type: text">
+                <rect x="717.4826999999992" y="493.29572299999995" width="11.399999999999864" height="10.0" 
+                      fill="#3b82f6" stroke="#3b82f6"/>
+                <text x="719.4826999999992" y="501.29572299999995" fill="#3b82f6">2.7</text>
+<text class="coordinate-label" x="717.4826999999992" y="491.29572299999995">(717,493)</text>
+</g>
+
+            <g class="element" data-id="418ac70c-de50-469e-b3ef-cd76ad3ddc20" data-tooltip="Content: 20
+X: 761.5  Y: 591.2
+Width: 8.9  Height: 8.0
+Page: 20
+Type: text">
+                <rect x="761.5027690000001" y="591.17183" width="8.895999999999958" height="8.0" 
+                      fill="#a855f7" stroke="#a855f7"/>
+                <text x="763.5027690000001" y="597.17183" fill="#a855f7">20</text>
+<text class="coordinate-label" x="761.5027690000001" y="589.17183">(762,591)</text>
+</g>
+
+            </svg>
+            <div class="tooltip" id="tooltip"></div>
+        </div>
+    </div>
+
+    <div class="legend">
+        <div class="legend-title">X Position Bands</div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ef4444;"></div>
+            <span>Left Margin (x &lt; 80)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #f59e0b;"></div>
+            <span>Fund Names (80 ≤ x &lt; 220)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #84cc16;"></div>
+            <span>Gap (220 ≤ x &lt; 280)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #3b82f6;"></div>
+            <span>Data Columns (280 ≤ x &lt; 760)</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #a855f7;"></div>
+            <span>Right Margin (x ≥ 760)</span>
+        </div>
+    </div>
+
+    <script>
+        const elements = document.querySelectorAll('.element');
+        const tooltip = document.getElementById('tooltip');
+        
+        elements.forEach(elem => {
+            elem.addEventListener('mouseenter', (e) => {
+                const tooltipText = elem.getAttribute('data-tooltip');
+                tooltip.textContent = tooltipText;
+                tooltip.style.display = 'block';
+            });
+            
+            elem.addEventListener('mousemove', (e) => {
+                tooltip.style.left = (e.pageX + 10) + 'px';
+                tooltip.style.top = (e.pageY + 10) + 'px';
+            });
+            
+            elem.addEventListener('mouseleave', () => {
+                tooltip.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

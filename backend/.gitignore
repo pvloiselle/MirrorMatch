@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+*.egg-info/
+
+# Environment
+.env
+
+# App data
+uploads/
+temp/
+*.db
+
+# macOS
+.DS_Store
